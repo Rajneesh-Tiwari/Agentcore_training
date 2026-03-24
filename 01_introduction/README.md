@@ -219,7 +219,7 @@ print(response.message)
 | **Workload Identity** | An agent's identity in the AgentCore Identity system. Implemented as workload identities with agent-specific attributes. Managed through the Agent Identity Directory. |
 | **Agent Identity Directory** | The centralized registry of all workload identities within your AWS account. Serves as the authoritative source for managing agent identities -- whether created automatically by AgentCore Runtime/Gateway or manually via CLI/SDK. |
 | **Cedar** | The policy language used by AgentCore Policy to express fine-grained access control rules. Policies can be authored in natural language (auto-compiled to Cedar) or written directly in Cedar. |
-| **BedrockAgentCoreApp** | The Python wrapper class from the `bedrock-agentcore` SDK that adapts your agent code (any framework) to run on AgentCore Runtime. You define an `@app.entrypoint` function that receives payloads and returns results. |
+| **BedrockAgentCoreApp** | The Python wrapper class from the `bedrock-agentcore` SDK (imported from `bedrock_agentcore.runtime`) that adapts your agent code (any framework) to run on AgentCore Runtime. You define an `@app.entrypoint` function that receives a `payload` dict and a `context` object, and returns results. |
 
 ---
 
@@ -230,13 +230,13 @@ In the following modules, we will dive deep into each AgentCore service:
 | Module | Topic |
 |---|---|
 | **02** | AgentCore Runtime -- deploying and scaling agents |
-| **03** | Memory -- short-term and long-term agent memory |
-| **04** | Gateway -- exposing tools to agents |
-| **05** | Identity -- authentication and credential delegation |
-| **06** | Policy -- governance and guardrails |
-| **07** | Evaluations -- continuous quality monitoring |
-| **08** | Observability -- tracing and debugging |
-| **09** | Code Interpreter & Browser -- built-in tool services |
+| **03** | Environment Setup & First Agent -- SDK installation, local testing, and deployment |
+| **04** | Runtime Deep Dive -- microVM sessions, protocol support, versioning, and scaling |
+| **05** | Memory -- short-term and long-term agent memory |
+| **06** | Gateway & Tool Connectivity -- exposing APIs and services to agents |
+| **07** | Identity -- authentication and credential delegation |
+| **08** | Policy -- governance and guardrails |
+| **09** | Evaluations & Observability -- quality monitoring, tracing, and debugging |
 | **10** | Multi-Agent Architectures -- A2A, MCP, and orchestration patterns |
 
 ---

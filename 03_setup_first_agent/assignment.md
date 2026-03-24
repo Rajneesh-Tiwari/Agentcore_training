@@ -30,7 +30,7 @@ pip install bedrock-agentcore bedrock-agentcore-starter-toolkit
 ### 1.3 Verify installation
 
 ```bash
-python3 -c "from bedrock_agentcore.app import BedrockAgentCoreApp; print('SDK installed successfully')"
+python3 -c "from bedrock_agentcore.runtime import BedrockAgentCoreApp; print('SDK installed successfully')"
 agentcore --help
 ```
 

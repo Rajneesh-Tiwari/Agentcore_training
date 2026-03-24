@@ -100,7 +100,9 @@ The execution role's trust policy must allow `bedrock-agentcore.amazonaws.com` t
 
 The `@app.entrypoint` decorator registers a function as the handler for incoming agent invocations. When AgentCore Runtime receives an `InvokeAgentRuntime` request, it routes the call to this function.
 
-- **Receives**: A `dict` containing the request payload (typically includes keys like `"prompt"` for user input and `"runtimeSessionId"` for the session identifier).
+- **Receives two parameters**:
+  - `payload`: A `dict` containing the request body (typically includes keys like `"prompt"` for user input).
+  - `context`: A context object providing session metadata (e.g., `context.session_id` for the unique session identifier).
 - **Returns**: A `dict` that AgentCore serializes as JSON and sends back to the caller as the response.
 
 It is analogous to a route handler in Flask or FastAPI, but purpose-built for agent invocation rather than general HTTP routing.

@@ -104,7 +104,7 @@ On-demand evaluation lets you select exact spans or traces by ID and evaluate th
 
 ## Built-in Evaluators
 
-AgentCore provides **14 built-in evaluators** organized across four evaluation categories. These are pre-configured LLM-as-a-Judge evaluators with carefully crafted prompt templates, selected judge models, and standardized scoring rubrics. They cannot be modified -- this preserves consistency and reliability across teams and accounts.
+AgentCore provides **14 built-in evaluators** organized across five evaluation categories. These are pre-configured LLM-as-a-Judge evaluators with carefully crafted prompt templates, selected judge models, and standardized scoring rubrics. They cannot be modified -- this preserves consistency and reliability across teams and accounts.
 
 All built-in evaluators are referenced by their ARN format:
 ```
@@ -233,9 +233,9 @@ These evaluate individual tool calls made by the agent.
 
 **Use when**: Tool calls with incorrect parameters can cause silent failures (e.g., querying the wrong database table, booking the wrong date). This evaluator catches those issues.
 
-### Additional Built-in Evaluator: Context Relevance (Trace-Level)
+### Retrieval Quality Evaluator (Trace-Level)
 
-#### Context Relevance (`Builtin.ContextRelevance`)
+#### 14. Context Relevance (`Builtin.ContextRelevance`)
 
 **What it measures**: Whether the context passages retrieved (e.g., from RAG) actually contain the information needed to answer the user's question.
 
@@ -260,6 +260,7 @@ These evaluate individual tool calls made by the agent.
 | 11 | Goal Success Rate | Session | Binary | Task completion |
 | 12 | Tool Selection Accuracy | Tool | Binary | Tool routing |
 | 13 | Tool Parameter Accuracy | Tool | Binary | Parameter extraction |
+| 14 | Context Relevance | Trace | 3-point | Retrieval quality |
 
 ---
 
@@ -494,7 +495,7 @@ If you are coming from other agent ecosystems, here is how AgentCore Evaluations
 |--------|-----------|----------------------|
 | **Hosting** | SaaS (LangChain-managed) | AWS-native (your account) |
 | **Trace source** | LangSmith tracing | CloudWatch + OpenTelemetry |
-| **Built-in evaluators** | Limited; mostly custom | 13 pre-built + custom |
+| **Built-in evaluators** | Limited; mostly custom | 14 pre-built + custom |
 | **Production monitoring** | Supports online eval | Online eval with sampling + CloudWatch Alarms |
 | **Framework lock-in** | LangChain/LangGraph focused | Framework-agnostic (Strands, LangGraph, any OTEL) |
 | **Data residency** | LangSmith cloud | Your AWS account, your region |
@@ -506,7 +507,7 @@ If you are coming from other agent ecosystems, here is how AgentCore Evaluations
 | Aspect | RAGAS | AgentCore Evaluations |
 |--------|-------|----------------------|
 | **Scope** | RAG pipelines | Full agent workflows (RAG + tools + multi-turn) |
-| **Evaluators** | Faithfulness, relevance, context precision/recall | 13 dimensions including tool usage and safety |
+| **Evaluators** | Faithfulness, relevance, context precision/recall | 14 dimensions including tool usage and safety |
 | **Infrastructure** | Library you run yourself | Managed service |
 | **Production use** | Typically offline batch | Online (continuous) + On-demand |
 
@@ -530,7 +531,7 @@ Many teams write custom Python scripts that call an LLM to judge outputs. AgentC
 
 ### 1. Choose Evaluators for Your Use Case
 
-Do not enable all 13 evaluators on every deployment. Select based on your agent's risk profile:
+Do not enable all 14 evaluators on every deployment. Select based on your agent's risk profile:
 
 | Agent Type | Recommended Evaluators |
 |-----------|----------------------|

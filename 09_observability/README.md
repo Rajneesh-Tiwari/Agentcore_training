@@ -95,7 +95,7 @@ throughout every AgentCore service.
 | **Custom scoring** | Evaluations service applies LLM-as-judge scoring to traces in real time (online) or in batch (on-demand). Scores surface in the Observability dashboard alongside the raw traces. |
 | **Debugging filters** | Filter traces by service name, error type, session ID, latency range, or custom attributes in CloudWatch Transaction Search. |
 | **Sensitive data filtering** | Prevent exposure of PII and confidential data by filtering sensitive information from observability attributes and payloads before they reach storage. |
-| **Built-in metrics** | AgentCore automatically emits key metrics (invocations, latency, errors, throttles, session count, token usage) without any code changes. |
+| **Built-in metrics** | AgentCore automatically emits key metrics (invocations, latency, errors, throttles, session count, CPU/memory usage) without any code changes. Token usage requires framework-level OTEL instrumentation (e.g., Strands with `[otel]`). |
 | **Custom instrumentation** | Add your own spans, metrics, and logs via ADOT (AWS Distro for OpenTelemetry) SDK for framework-specific or business-specific telemetry. |
 
 ### 2.3 Telemetry Collection Points
@@ -731,7 +731,7 @@ Establish consistent naming for clean dashboards:
 | **Storage** | Amazon CloudWatch (metrics, traces, logs) |
 | **Instrumentation** | ADOT SDK (`aws-opentelemetry-distro`) + auto-instrumentation via `opentelemetry-instrument` |
 | **Dashboard** | CloudWatch GenAI Observability -- Agents, Sessions, Traces views |
-| **Key metrics** | Invocations, Latency, Errors, Throttles, Session Count, Token Usage, CPU/Memory |
+| **Key metrics** | Built-in: Invocations, Latency, Errors, Throttles, Session Count, CPU/Memory. Token usage requires framework instrumentation (e.g., Strands with OTEL). |
 | **Trace propagation** | W3C `traceparent`, X-Ray `X-Amzn-Trace-Id`, OTEL `baggage`, session ID header |
 | **PII protection** | Filter sensitive data from attributes/payloads; use CloudWatch data protection |
 | **Evaluations** | Online (real-time) + on-demand (batch) scoring feeds back into dashboard |

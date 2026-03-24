@@ -19,7 +19,7 @@ Usage (local):
 """
 
 import datetime
-from bedrock_agentcore.app import BedrockAgentCoreApp
+from bedrock_agentcore.runtime import BedrockAgentCoreApp
 
 # ---------------------------------------------------------------------------
 # 1. Create the application instance.
@@ -34,11 +34,11 @@ app = BedrockAgentCoreApp()
 # ---------------------------------------------------------------------------
 # 2. Define the entrypoint.
 #    The @app.entrypoint decorator registers this function as the handler
-#    for every incoming invocation. It receives a dict payload from the
-#    caller (the body of InvokeAgentRuntime) and must return a dict.
+#    for every incoming invocation. It receives a dict payload and a context
+#    object from AgentCore Runtime, and must return a dict.
 # ---------------------------------------------------------------------------
 @app.entrypoint
-def hello_agent(payload: dict) -> dict:
+def hello_agent(payload: dict, context) -> dict:
     """
     A simple greeting agent that echoes the user's input.
 
@@ -47,8 +47,9 @@ def hello_agent(payload: dict) -> dict:
     payload : dict
         The request body sent by the caller. Common keys:
         - "prompt"            : The user's text input.
-        - "runtimeSessionId"  : Unique session identifier (auto-set by Runtime
-                                or provided by the caller).
+    context : object
+        Session context provided by AgentCore Runtime. Includes:
+        - context.session_id  : Unique session identifier.
 
     Returns
     -------
@@ -57,7 +58,7 @@ def hello_agent(payload: dict) -> dict:
     """
     # Extract user input with a sensible default.
     user_input = payload.get("prompt", "")
-    session_id = payload.get("runtimeSessionId", "local-session")
+    session_id = getattr(context, "session_id", "local-session")
 
     # Build a greeting response.
     greeting = f"Hello from AgentCore! You said: '{user_input}'"

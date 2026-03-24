@@ -460,7 +460,7 @@ integration is shown in `code_examples/code_interpreter_agent.py`.
 | **Observability** | You build logging, screenshot capture, and video recording. | Built-in Live View, session recording (DOM + network + console), CloudWatch metrics. |
 | **CDP compatibility** | You manage the CDP endpoint yourself. | Standard CDP over WebSocket -- drop-in replacement for any CDP-compatible library. |
 | **Cost model** | Fixed infrastructure cost regardless of utilization. | Per-second billing. Idle time is free. |
-| **Security** | You manage browser security settings, network policies, and credential handling. | Session isolation, VPC connectivity, IAM integration, ephemeral sessions. |
+| **Security** | You manage browser security settings, network policies, and credential handling. | Session isolation via dedicated microVMs, IAM integration, ephemeral sessions. |
 
 **Migration path**: Replace your `chromium.launch()` with
 `chromium.connect_over_cdp(ws_url, headers=headers)` where `ws_url` comes from
@@ -497,7 +497,7 @@ unchanged.
 | **Session isolation** | Each session runs in a dedicated microVM. No shared state between sessions. |
 | **Memory sanitization** | On session termination, the microVM is destroyed and memory is sanitized. |
 | **Credential exposure** | Browser sessions are ephemeral -- cookies and auth tokens are destroyed with the session. |
-| **Network control** | VPC connectivity available for accessing internal resources. Public network mode for external sites. |
+| **Network control** | Public network mode for accessing external sites. Use Cedar policies via the Policy Engine to restrict which URLs the browser may visit. |
 | **Human oversight** | Live View allows real-time monitoring of agent browser actions. Session recording provides post-hoc audit. |
 | **Audit trail** | CloudTrail logging for all API operations. CloudWatch metrics for session monitoring. |
 
@@ -508,8 +508,8 @@ unchanged.
 2. Use **Live View** during development and testing to verify agent behavior.
 3. Set **appropriate session timeouts** -- do not leave sessions open longer than
    necessary.
-4. For internal applications, use **VPC mode** to avoid exposing internal URLs to
-   the public internet.
+4. For sensitive applications, use **Cedar policies** via the Policy Engine to restrict
+   which URLs the browser agent is allowed to visit.
 5. Implement **Cedar policies** via the AgentCore Policy service to restrict which
    URLs the browser agent is allowed to visit.
 6. Consider using the **Policy Engine** to intercept and validate browser tool calls

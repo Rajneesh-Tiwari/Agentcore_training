@@ -73,7 +73,7 @@ pip install bedrock-agentcore bedrock-agentcore-starter-toolkit
 Verify installation:
 
 ```bash
-python3 -c "from bedrock_agentcore.app import BedrockAgentCoreApp; print('SDK OK')"
+python3 -c "from bedrock_agentcore.runtime import BedrockAgentCoreApp; print('SDK OK')"
 agentcore --help
 ```
 
@@ -251,7 +251,7 @@ The AgentCore Python SDK centers on one class and one decorator:
 This is the main application wrapper. It handles:
 - HTTP server lifecycle (health checks, `/invoke` endpoint)
 - Session management integration with AgentCore Runtime
-- Protocol negotiation (HTTP, MCP, A2A)
+- Protocol negotiation (HTTP, MCP, A2A, AG-UI)
 
 ### `@app.entrypoint`
 
@@ -260,12 +260,12 @@ This decorator marks the function that AgentCore calls when your agent receives 
 ### Minimal Pattern
 
 ```python
-from bedrock_agentcore.app import BedrockAgentCoreApp
+from bedrock_agentcore.runtime import BedrockAgentCoreApp
 
 app = BedrockAgentCoreApp()
 
 @app.entrypoint
-def my_agent(payload):
+def my_agent(payload, context):
     """Called every time the agent is invoked."""
     user_input = payload.get("prompt", "")
     return {"response": f"You said: {user_input}"}
@@ -273,6 +273,8 @@ def my_agent(payload):
 if __name__ == "__main__":
     app.run()
 ```
+
+> **Note:** The `context` parameter provides session metadata (e.g., `context.session_id`). It is optional in local testing but available in production.
 
 **What happens at runtime:**
 
@@ -291,14 +293,14 @@ if __name__ == "__main__":
 Create a file called `hello_agent.py` (see `code_examples/hello_agent.py` for the full version):
 
 ```python
-from bedrock_agentcore.app import BedrockAgentCoreApp
+from bedrock_agentcore.runtime import BedrockAgentCoreApp
 
 app = BedrockAgentCoreApp()
 
 @app.entrypoint
-def hello_agent(payload):
+def hello_agent(payload, context):
     user_input = payload.get("prompt", "Hello!")
-    session_id = payload.get("runtimeSessionId", "unknown")
+    session_id = getattr(context, "session_id", "unknown")
 
     return {
         "response": f"Hello from AgentCore! You said: '{user_input}'",
@@ -581,7 +583,7 @@ If you have previously deployed a LangGraph agent to production, you know the pa
 | **Auth** | You implement auth middleware (JWT validation, etc.) | Declare auth model (IAM SigV4 or OAuth 2.0); AgentCore validates tokens |
 | **Versioning / rollback** | You build CI/CD pipelines with blue-green or canary | Automatic versioning; update the endpoint pointer for instant rollback |
 | **Observability** | You instrument OpenTelemetry, set up dashboards | Built-in CloudWatch logs, X-Ray traces, metrics |
-| **Multi-protocol** | You implement REST only (maybe add WebSocket manually) | HTTP, MCP, A2A, and WebSocket streaming out of the box |
+| **Multi-protocol** | You implement REST only (maybe add WebSocket manually) | HTTP, MCP, A2A, AG-UI, and WebSocket streaming out of the box |
 | **Cost at zero traffic** | ALB + ECS minimum tasks always running | Sessions scale to zero; you pay per invocation |
 
 **Key takeaway**: AgentCore eliminates the undifferentiated heavy lifting of deploying, scaling, and securing agents. You focus on agent logic; AgentCore handles the platform.

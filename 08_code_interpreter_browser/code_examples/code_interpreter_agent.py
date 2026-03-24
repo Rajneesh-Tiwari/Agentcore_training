@@ -38,6 +38,27 @@ from bedrock_agentcore.tools.code_interpreter_client import code_session
 
 AWS_REGION = os.environ.get("AWS_REGION", "us-west-2")
 
+# ---------------------------------------------------------------------------
+# Shared session -- reuse a single Code Interpreter session across tool calls
+# so that state (variables, imports, files) persists between executions.
+# ---------------------------------------------------------------------------
+_shared_code_client = None
+
+
+def get_shared_code_client():
+    """Return the shared Code Interpreter client.
+
+    The session is created once (by the run_analysis or run_direct entrypoints)
+    and reused across multiple tool calls so that clearContext=False actually
+    preserves state between executions.
+    """
+    if _shared_code_client is None:
+        raise RuntimeError(
+            "No shared code session is active. "
+            "Call this from within a `with code_session(...)` block."
+        )
+    return _shared_code_client
+
 SYSTEM_PROMPT = """You are a data analyst agent. When the user asks you to analyze
 data, you MUST use the execute_python tool to write and run Python code.
 
@@ -87,6 +108,9 @@ def execute_python(code: str, description: str = "") -> str:
     or any computation. The code runs in an isolated container with pandas,
     numpy, matplotlib, and other common libraries pre-installed.
 
+    The session is shared across tool calls so that variables, imports, and
+    files persist between executions (clearContext=False).
+
     Args:
         code: The Python code to execute.
         description: Optional description of what the code does (added as a
@@ -100,31 +124,31 @@ def execute_python(code: str, description: str = "") -> str:
 
     print(f"\n--- Executing Code ---\n{code}\n--- End Code ---\n")
 
-    with code_session(AWS_REGION) as code_client:
-        response = code_client.invoke(
-            "executeCode",
-            {
-                "code": code,
-                "language": "python",
-                "clearContext": False,  # Maintain state between executions
-            },
-        )
+    code_client = get_shared_code_client()
+    response = code_client.invoke(
+        "executeCode",
+        {
+            "code": code,
+            "language": "python",
+            "clearContext": False,  # Maintain state between executions
+        },
+    )
 
-        results = []
-        for event in response["stream"]:
-            result = event.get("result", {})
-            results.append(result)
+    results = []
+    for event in response["stream"]:
+        result = event.get("result", {})
+        results.append(result)
 
-            # Print structured output for visibility
-            structured = result.get("structuredContent", {})
-            if structured.get("stdout"):
-                print(f"[stdout] {structured['stdout']}")
-            if structured.get("stderr"):
-                print(f"[stderr] {structured['stderr']}")
-            if structured.get("exitCode") is not None:
-                print(f"[exit code] {structured['exitCode']}")
+        # Print structured output for visibility
+        structured = result.get("structuredContent", {})
+        if structured.get("stdout"):
+            print(f"[stdout] {structured['stdout']}")
+        if structured.get("stderr"):
+            print(f"[stderr] {structured['stderr']}")
+        if structured.get("exitCode") is not None:
+            print(f"[exit code] {structured['exitCode']}")
 
-        return json.dumps(results, indent=2)
+    return json.dumps(results, indent=2)
 
 
 # ---------------------------------------------------------------------------
@@ -155,21 +179,21 @@ print(f"Data written to {{filepath}}")
 print(f"File size: {{os.path.getsize(filepath)}} bytes")
 '''
 
-    with code_session(AWS_REGION) as code_client:
-        response = code_client.invoke(
-            "executeCode",
-            {
-                "code": upload_code,
-                "language": "python",
-                "clearContext": False,
-            },
-        )
+    code_client = get_shared_code_client()
+    response = code_client.invoke(
+        "executeCode",
+        {
+            "code": upload_code,
+            "language": "python",
+            "clearContext": False,
+        },
+    )
 
-        for event in response["stream"]:
-            result = event.get("result", {})
-            structured = result.get("structuredContent", {})
-            if structured.get("stdout"):
-                return structured["stdout"]
+    for event in response["stream"]:
+        result = event.get("result", {})
+        structured = result.get("structuredContent", {})
+        if structured.get("stdout"):
+            return structured["stdout"]
 
     return "Data uploaded to /tmp/sales_data.csv"
 
@@ -189,41 +213,52 @@ def create_agent() -> Agent:
 
 
 async def run_analysis():
-    """Run an end-to-end data analysis workflow."""
-    agent = create_agent()
+    """Run an end-to-end data analysis workflow.
+
+    Creates a single Code Interpreter session that is shared across all
+    tool calls so that state (variables, imports, files) persists.
+    """
+    global _shared_code_client
 
     print("=" * 70)
     print("DATA ANALYSIS AGENT -- Code Interpreter Demo")
     print("=" * 70)
 
-    # Step 1: Upload data
-    print("\n[Step 1] Uploading sample sales data...")
-    response1 = agent(
-        "Upload the sample sales data so we can analyze it."
-    )
-    print(f"\nAgent response: {response1}\n")
+    with code_session(AWS_REGION) as shared_client:
+        _shared_code_client = shared_client
+        try:
+            agent = create_agent()
 
-    # Step 2: Exploratory analysis
-    print("\n[Step 2] Running exploratory analysis...")
-    response2 = agent(
-        "Load the CSV from /tmp/sales_data.csv and give me a summary: "
-        "total revenue by region, total units sold by product, and the "
-        "month with the highest overall revenue."
-    )
-    print(f"\nAgent response: {response2}\n")
+            # Step 1: Upload data
+            print("\n[Step 1] Uploading sample sales data...")
+            response1 = agent(
+                "Upload the sample sales data so we can analyze it."
+            )
+            print(f"\nAgent response: {response1}\n")
 
-    # Step 3: Generate chart
-    print("\n[Step 3] Generating visualization...")
-    response3 = agent(
-        "Create a grouped bar chart showing monthly revenue by region. "
-        "Save it to /tmp/revenue_chart.png. Use a clean style with a title "
-        "and axis labels."
-    )
-    print(f"\nAgent response: {response3}\n")
+            # Step 2: Exploratory analysis
+            print("\n[Step 2] Running exploratory analysis...")
+            response2 = agent(
+                "Load the CSV from /tmp/sales_data.csv and give me a summary: "
+                "total revenue by region, total units sold by product, and the "
+                "month with the highest overall revenue."
+            )
+            print(f"\nAgent response: {response2}\n")
 
-    print("=" * 70)
-    print("Analysis complete. Chart saved to /tmp/revenue_chart.png")
-    print("=" * 70)
+            # Step 3: Generate chart
+            print("\n[Step 3] Generating visualization...")
+            response3 = agent(
+                "Create a grouped bar chart showing monthly revenue by region. "
+                "Save it to /tmp/revenue_chart.png. Use a clean style with a title "
+                "and axis labels."
+            )
+            print(f"\nAgent response: {response3}\n")
+
+            print("=" * 70)
+            print("Analysis complete. Chart saved to /tmp/revenue_chart.png")
+            print("=" * 70)
+        finally:
+            _shared_code_client = None
 
 
 # ---------------------------------------------------------------------------

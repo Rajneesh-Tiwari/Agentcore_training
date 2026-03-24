@@ -169,7 +169,7 @@ agentcore configure \
 agentcore launch
 ```
 
-Wait for the agent to reach `ACTIVE` status. Note the agent ARN.
+Wait for the agent to reach `READY` status. Note the agent ARN.
 
 ```bash
 export AGENT_RUNTIME_ARN="<arn-from-launch-output>"

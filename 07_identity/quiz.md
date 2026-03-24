@@ -124,7 +124,7 @@ The WAT is an AWS-signed opaque token that contains both the agent's workload id
 A Custom JWT Authorizer requires the OIDC discovery URL **and** at least one validation parameter: allowed audiences, allowed clients, allowed scopes, or required custom claims. The IdP's client secret is not needed (AgentCore only validates tokens, it does not issue them).
 
 ### Q7: **D**
-`StripeOauth2` is not a pre-built credential provider. Stripe uses API keys, not OAuth, and would be accessed via `@requires_api_key` or a custom credential provider. The pre-built OAuth providers are: Google, GitHub, Slack, Salesforce, Atlassian, Microsoft, and LinkedIn.
+`StripeOauth2` is not a pre-built credential provider. Stripe uses API keys, not OAuth, and would be accessed via `@requires_api_key` or a custom credential provider. AgentCore provides 24 pre-built OAuth providers, including Google, GitHub, Slack, Salesforce, Atlassian, Microsoft, LinkedIn, Cognito, Auth0, Okta, and others.
 
 ### Q8 (Sample Answer):
 When a caller sends a JWT to the agent runtime, AgentCore validates the token and extracts the `iss` and `sub` claims to identify the end user. It then exchanges these claims for a Workload Access Token (WAT) that binds together the agent's workload identity and the user's identity. When the agent invokes an outbound credential provider (via `@requires_access_token`), it presents the WAT to the Token Vault, which uses the bound identities to retrieve or initiate an OAuth token scoped to that specific (agent, user) pair -- ensuring the external API receives a token that represents the correct end user.

@@ -92,7 +92,7 @@ D. There is no meaningful security difference; both run in sandboxed environment
 
 **Q2.** B -- 15 minutes (900 seconds). Both tools default to 15 minutes but can be extended up to 8 hours.
 
-**Q3.** C -- SANDBOX. This mode restricts outbound access to only S3 and DNS, providing maximum isolation. VPC mode provides access to private resources within your VPC but is not specifically about restricting outbound internet access. PUBLIC mode allows full internet access and would be inappropriate for sensitive data.
+**Q3.** C -- SANDBOX. This mode restricts outbound access to only S3 and DNS, providing maximum isolation for sensitive data. The Code Interpreter supports two network modes: SANDBOX and PUBLIC. PUBLIC mode allows full internet access and would be inappropriate for sensitive data that must not leave the sandbox.
 
 **Q4.** C -- The agent connects over Chrome DevTools Protocol (CDP) via a WebSocket URL and authentication headers obtained from `browser_session.generate_ws_headers()`. This is the standard CDP-over-WebSocket pattern that any CDP-compatible library (Playwright, Puppeteer, etc.) can use.
 
@@ -108,10 +108,10 @@ D. There is no meaningful security difference; both run in sandboxed environment
 
 **Q10.** Three security measures for a PII-handling browser agent on an internal HR portal:
 
-1. **VPC network mode**: Configure the browser in VPC mode so it accesses the internal HR portal through private networking, never exposing internal URLs or PII data to the public internet.
+1. **Session recording to a secured S3 bucket**: Enable session recording on a custom browser for complete audit trails of every action the agent takes, storing recordings in an encrypted S3 bucket with restricted access policies. This supports compliance requirements and incident investigation.
 
-2. **Session recording to a secured S3 bucket**: Enable session recording for complete audit trails of every action the agent takes, storing recordings in an encrypted S3 bucket with restricted access policies. This supports compliance requirements and incident investigation.
+2. **Cedar policies via the Policy Engine**: Define Cedar policies that restrict the browser agent to only the specific HR portal URLs it needs, prevent navigation to external sites, and limit the types of actions the agent can perform (e.g., read-only access to certain pages). These policies are enforced deterministically at the Gateway layer and cannot be bypassed by prompt injection.
 
-3. **Cedar policies via the Policy Engine**: Define Cedar policies that restrict the browser agent to only the specific HR portal URLs it needs, prevent navigation to external sites, and limit the types of actions the agent can perform (e.g., read-only access to certain pages). These policies are enforced deterministically at the Gateway layer and cannot be bypassed by prompt injection.
+3. **Live View for human oversight**: Enable Live View during sensitive operations so a human operator can monitor and intervene in real time if the agent attempts an unauthorized action on the HR portal. Combine this with short session timeouts to minimize exposure windows.
 
-Additional measures worth mentioning: enabling Live View for human oversight during sensitive operations, setting short session timeouts to minimize exposure windows, and leveraging microVM isolation (which is automatic) to ensure no cross-session PII leakage.
+Additional measures worth mentioning: leveraging microVM isolation (which is automatic) to ensure no cross-session PII leakage, and applying least-privilege IAM execution roles to the custom browser resource.
