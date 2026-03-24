@@ -240,12 +240,11 @@ async def list_github_repos(*, access_token: str) -> list[dict]:
 
 @requires_api_key(
     provider_name="stripe-api-key",
-    on_auth_url=lambda url: print(f"[AUTH] Authorization URL: {url}"),
 )
 async def list_stripe_customers(*, api_key: str) -> dict:
     """List customers from Stripe using an API key.
 
-    The api_key is stored in AWS Secrets Manager and injected by
+    The api_key is stored securely in the Token Vault and injected by
     the @requires_api_key decorator. The agent code never sees
     the raw secret value until runtime.
     """

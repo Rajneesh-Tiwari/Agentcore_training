@@ -26,13 +26,13 @@ Use this as a rapid refresher before you start building.
 | 02 | Architecture | Nine services (Runtime, Memory, Gateway, Identity, Code Interpreter, Browser, Observability, Evaluations, Policy) compose the platform; they are independent but designed to work together. |
 | 03 | Setup & First Agent | Install the `bedrock-agentcore` SDK, configure AWS credentials, and deploy an agent with a single `deploy` command. |
 | 04 | Runtime | Agents run in isolated microVM sessions with fast cold starts; supports both synchronous (HTTP) and asynchronous (up to 8-hour) workloads via code upload or container. |
-| 05 | Memory | Short-term memory persists within a session (multi-turn); long-term memory persists across sessions and can be shared between agents. |
+| 05 | Memory | Three types: short-term (within a session), long-term (across sessions, shareable between agents), and episodic (learns from past actions and outcomes). |
 | 06 | Gateway | Wraps REST APIs, Lambda functions, and MCP servers into agent-callable tools; supports OAuth, semantic tool discovery, and pre-built connectors (Slack, JIRA, Salesforce, etc.). |
 | 07 | Identity | Integrates with external IdPs (Cognito, Okta, Azure Entra ID, Auth0); supports user-delegated and autonomous authentication modes. |
 | 08 | Code Interpreter & Browser | Sandboxed execution of Python/JS/TS code; cloud browser automation via Playwright/BrowserUse for web interaction tasks. |
 | 09 | Observability | OpenTelemetry-compatible traces; CloudWatch dashboards for token usage, latency, session duration, and error rates. |
 | 10 | Evaluations | Built-in and custom evaluators score agent interactions; supports both on-demand and continuous online evaluation. |
-| 11 | Policy | Natural-language rules compile to Cedar policies; intercept tool calls in real time to enforce deterministic guardrails with no performance penalty. |
+| 11 | Policy | Natural-language rules compile to Cedar policies; intercept tool calls at the Gateway layer to enforce deterministic guardrails outside the LLM reasoning loop. |
 | 12 | Multi-Agent Communication | A2A protocol for inter-agent messaging; Agent Cards for discovery; MCP for tool sharing between agents. |
 
 ---
@@ -42,7 +42,7 @@ Use this as a rapid refresher before you start building.
 1. **Read `assignment.md` first.** Understand all requirements before writing code.
 2. **Start from `code_examples/starter_agent.py`.** The skeleton has all the imports and structure -- just fill in the TODOs.
 3. **Work incrementally.** Get Runtime working first, then add Memory, Gateway, Policy, and Observability one at a time.
-4. **Test locally before deploying.** Use `bedrock-agentcore local` or run the agent as a plain Python script to validate logic.
+4. **Test locally before deploying.** Use `agentcore dev` or run the agent as a plain Python script to validate logic.
 5. **Check the solution only when stuck.** `code_examples/solution_agent.py` is the reference -- use it to unblock yourself, not as a shortcut.
 
 ## Tips

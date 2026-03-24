@@ -5,7 +5,7 @@
 By the end of this module you will be able to:
 
 1. Explain what Amazon Bedrock AgentCore Gateway is and why it exists.
-2. Describe the four Gateway Target types and when to use each.
+2. Describe the five Gateway Target types and when to use each.
 3. Create a Gateway, register targets, and synchronize tools.
 4. Configure inbound and outbound authentication (IAM + OAuth).
 5. Use pre-built connectors for SaaS applications.
@@ -16,7 +16,7 @@ By the end of this module you will be able to:
 
 ## 1. What Is Gateway and Why It Matters
 
-**Amazon Bedrock AgentCore Gateway** is a fully managed service that turns your existing enterprise resources — REST APIs, AWS Lambda functions, MCP servers, and Smithy-modeled services — into **Model Context Protocol (MCP)-compatible tools** that any AI agent can discover and invoke through a single secure endpoint.
+**Amazon Bedrock AgentCore Gateway** is a fully managed service that turns your existing enterprise resources — REST APIs, Amazon API Gateway endpoints, AWS Lambda functions, MCP servers, and Smithy-modeled services — into **Model Context Protocol (MCP)-compatible tools** that any AI agent can discover and invoke through a single secure endpoint.
 
 ### The Problem It Solves
 
@@ -44,8 +44,8 @@ In short, Gateway eliminates weeks of custom development, infrastructure provisi
                          |  6. Infrastructure Mgmt  |
                          +--------------------------+
                               |        |        |
-                         REST API  Lambda   MCP Server
-                         (OpenAPI) function  (existing)
+                         REST API  Lambda   MCP Server  API Gateway
+                         (OpenAPI) function  (existing)  (Amazon)
 ```
 
 1. **Security Guard** — Manages IAM-based inbound authentication and OAuth-based outbound authorization. Ensures only valid users and agents access tools.
@@ -59,60 +59,72 @@ In short, Gateway eliminates weeks of custom development, infrastructure provisi
 
 ## 2. Gateway Target Types
 
-A **Gateway Target** is a resource you register with Gateway so that it can be exposed as one or more MCP-compatible tools. Gateway supports four target types.
+A **Gateway Target** is a resource you register with Gateway so that it can be exposed as one or more MCP-compatible tools. Gateway supports five target types.
 
-### 2.1 REST API (OpenAPI)
+### 2.1 REST API (OpenAPI Schema)
 
-Register any REST API by providing its **OpenAPI 3.0 specification**. Gateway parses the spec and creates one MCP tool per API operation.
+Register any REST API by providing its **OpenAPI 3.0 specification**. Gateway parses the spec and creates one MCP tool per API operation. In the API, this is the `openApiSchema` member of `McpTargetConfiguration`.
 
 | Setting | Description |
 |---------|-------------|
 | `name` | Logical name for this target |
 | `description` | What the API does (used in semantic search) |
-| `openApiSchema` | Inline OpenAPI 3.0 JSON or S3 URI pointing to the spec |
-| `endpointUrl` | Base URL of the REST API |
+| `targetConfiguration.mcp.openApiSchema` | An `ApiSchemaConfiguration` object: inline OpenAPI 3.0 JSON or S3 URI pointing to the spec |
 | `credentialProviderConfigurations` | Outbound auth (API key, OAuth client credentials, etc.) |
 
 **Example use case**: Expose a company's internal order-management REST API so an agent can look up orders, create returns, and check inventory.
 
 ### 2.2 AWS Lambda
 
-Expose a Lambda function as a tool. Gateway invokes the function on behalf of the agent and translates the request/response.
+Expose a Lambda function as a tool. Gateway invokes the function on behalf of the agent and translates the request/response. In the API, this is the `lambda` member of `McpTargetConfiguration` (type: `McpLambdaTargetConfiguration`).
 
 | Setting | Description |
 |---------|-------------|
 | `name` | Logical name |
 | `description` | What the function does |
-| `lambdaArn` | ARN of the Lambda function |
-| `toolSchema` | JSON Schema describing the function's input parameters |
+| `targetConfiguration.mcp.lambda` | An `McpLambdaTargetConfiguration` object containing the Lambda ARN and tool schema |
+| `credentialProviderConfigurations` | Typically `GATEWAY_IAM_ROLE` so Gateway can invoke the function |
 
 **Example use case**: A sentiment-analysis Lambda that the agent calls when processing customer feedback.
 
 ### 2.3 MCP Server
 
-Connect an **already-running MCP server** through Gateway. This is useful when you have existing MCP-based tooling and want to add Gateway's authentication layer, tool indexing, and composition on top.
+Connect an **already-running MCP server** through Gateway. This is useful when you have existing MCP-based tooling and want to add Gateway's authentication layer, tool indexing, and composition on top. In the API, this is the `mcpServer` member of `McpTargetConfiguration` (type: `McpServerTargetConfiguration`).
 
 | Setting | Description |
 |---------|-------------|
 | `name` | Logical name |
 | `description` | What the MCP server provides |
-| `mcpServerUrl` | The URL of the MCP server (SSE or Streamable HTTP) |
+| `targetConfiguration.mcp.mcpServer` | An `McpServerTargetConfiguration` object containing the MCP server URL and transport type |
 | `credentialProviderConfigurations` | Outbound auth for the MCP server if required |
 
 **Example use case**: You already have an MCP server wrapping your internal knowledge base. Register it in Gateway to unify access with other tools.
 
 ### 2.4 Smithy Model
 
-Register AWS services or any API defined with an **AWS Smithy model**. Gateway uses the Smithy definition to generate MCP tool descriptors.
+Register AWS services or any API defined with an **AWS Smithy model**. Gateway uses the Smithy definition to generate MCP tool descriptors. In the API, this is the `smithyModel` member of `McpTargetConfiguration` (type: `ApiSchemaConfiguration`, same type as `openApiSchema`).
 
 | Setting | Description |
 |---------|-------------|
 | `name` | Logical name |
 | `description` | What the service provides |
-| `smithyModel` | The Smithy model definition |
-| `endpointUrl` | Service endpoint |
+| `targetConfiguration.mcp.smithyModel` | An `ApiSchemaConfiguration` object containing the Smithy model definition |
+| `credentialProviderConfigurations` | Outbound auth if required |
 
 **Example use case**: Expose an internal Smithy-modeled microservice (e.g., a billing service built with the AWS SDK) as agent tools without writing an OpenAPI spec.
+
+### 2.5 Amazon API Gateway
+
+Register an Amazon API Gateway endpoint as a target. In the API, this is the `apiGateway` member of `McpTargetConfiguration` (type: `ApiGatewayTargetConfiguration`).
+
+| Setting | Description |
+|---------|-------------|
+| `name` | Logical name |
+| `description` | What the API Gateway exposes |
+| `targetConfiguration.mcp.apiGateway` | An `ApiGatewayTargetConfiguration` object |
+| `credentialProviderConfigurations` | Outbound auth if required |
+
+**Example use case**: Expose an existing Amazon API Gateway REST or HTTP API as agent-callable tools without needing to maintain a separate OpenAPI spec file.
 
 ---
 

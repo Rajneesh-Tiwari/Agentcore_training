@@ -98,7 +98,7 @@ Alice (browser)
    v
 +------------------+
 | ____________     |   4. Retrieves "login bug" context for actorId=alice
-| (service: ___)   |      Namespace: /strategies/___/actors/___/
+| (service: ___)   |      Namespace: /strategy/___/actor/___/
 +------------------+
    |
    v

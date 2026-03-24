@@ -60,6 +60,8 @@ There are two packages you should know about:
 | Package | Purpose | Install |
 |---------|---------|---------|
 | `bedrock-agentcore` | Core SDK for building agents (provides `BedrockAgentCoreApp`, decorators, runtime hooks) | `pip install bedrock-agentcore` |
+| `bedrock-agentcore[ag-ui]` | Optional extras for AG-UI protocol support | `pip install "bedrock-agentcore[ag-ui]"` |
+| `bedrock-agentcore[a2a]` | Optional extras for A2A protocol support | `pip install "bedrock-agentcore[a2a]"` |
 | `bedrock-agentcore-starter-toolkit` | CLI toolkit for scaffolding, local dev, and one-command deploy | `pip install bedrock-agentcore-starter-toolkit` |
 
 Install both:

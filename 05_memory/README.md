@@ -34,7 +34,7 @@ Amazon Bedrock AgentCore Memory is a **fully managed, server-side memory service
 
 ## Three Types of Memory
 
-AgentCore Memory provides three complementary types of memory. Think of them as layers that build on each other:
+AgentCore Memory officially provides **two** built-in memory types: **short-term** and **long-term**. In this module we also cover **episodic memory** -- a powerful design pattern that you implement on top of the existing APIs (using the semantic memory strategy with structured payloads). Think of the three as layers that build on each other:
 
 ```
                     +--------------------------+
@@ -119,7 +119,7 @@ data_client.create_event(
 
 **Three built-in memory strategies:**
 
-| Strategy | Class | What it extracts | Typical namespace |
+| Strategy | Configuration key | What it extracts | Typical namespace |
 |---|---|---|---|
 | **Summary** | `summaryMemoryStrategy` | Concise session summaries | `/summaries/{actorId}/{sessionId}/` |
 | **User Preference** | `userPreferenceMemoryStrategy` | Likes, dislikes, stated preferences | `/preferences/{actorId}/` or `/users/{actorId}/preferences/` |
@@ -148,7 +148,9 @@ for record in response.get('memoryRecordSummaries', []):
     print(f"Preference: {record}")
 ```
 
-### 3. Episodic Memory
+### 3. Episodic Memory (Design Pattern)
+
+> **Note:** Episodic memory is not a separate built-in memory type in AgentCore. It is a **design pattern** you implement using the existing short-term event storage and the `semanticMemoryStrategy`. We include it here because it is a high-value pattern for production agents.
 
 **What it is:** A higher-order memory that captures **complete episodes** -- the context that led to a decision, the reasoning the agent applied, the actions it took, and the outcomes that resulted. Episodic memory enables agents to **learn from past experiences**.
 

@@ -301,9 +301,11 @@ A2A uses JSON-RPC error codes mapped to AgentCore exceptions:
 
 | JSON-RPC Code | AgentCore Exception | HTTP Status |
 |---------------|---------------------|-------------|
+| N/A | `AccessDeniedException` | 403 |
 | -32501 | `ResourceNotFoundException` | 404 |
 | -32502 | `ValidationException` | 400 |
 | -32503 | `ThrottlingException` | 429 |
+| -32503 | `ServiceQuotaExceededException` | 429 |
 | -32504 | `ResourceConflictException` | 409 |
 | -32505 | `RuntimeClientError` | 424 |
 
@@ -389,7 +391,7 @@ from mcp import ClientSession
 from mcp.client.streamable_http import streamablehttp_client
 
 async def call_remote_mcp_tool():
-    mcp_url = "https://bedrock-agentcore.us-west-2.amazonaws.com/runtimes/<ARN>/invocations"
+    mcp_url = "https://bedrock-agentcore.us-west-2.amazonaws.com/runtimes/<ARN>/invocations?qualifier=DEFAULT"
     headers = {
         "authorization": f"Bearer {bearer_token}",
         "Content-Type": "application/json",

@@ -95,7 +95,7 @@ response = client.create_code_interpreter(
     description="Code Interpreter for data analysis tasks",
     executionRoleArn="arn:aws:iam::123456789012:role/CodeInterpreterRole",
     networkConfiguration={
-        "networkMode": "PUBLIC"  # or "SANDBOX" or "VPC"
+        "networkMode": "PUBLIC"  # or "SANDBOX"
     }
 )
 
@@ -108,7 +108,6 @@ code_interpreter_id = response["codeInterpreterId"]
 |------|----------------|----------|
 | **SANDBOX** | S3 + DNS only | Maximum isolation; suitable when code only needs local data |
 | **PUBLIC** | Full internet | Install packages, call APIs, fetch remote data |
-| **VPC** | Private resources | Access internal databases, services within your VPC |
 
 ### 1.5 Executing Code in a Session
 
@@ -213,7 +212,7 @@ microVM with isolated CPU, memory, and filesystem resources.
 |   "Go to the       |     screenshots,          |                            |
 |    pricing page     |     page content,         |   - Playwright compatible  |
 |    and extract      |     DOM data              |   - Nova Act compatible    |
-|    the table."      |                           |   - Browser Use compatible |
+|    the table."      |                           |   - Strands compatible     |
 +--------------------+                           +----------------------------+
         |                                                     |
         |    Live View (WebSocket)                            |
@@ -242,8 +241,11 @@ WebSocket. Any library that supports CDP can connect:
 |-------------------|------|-------------|
 | **Playwright** | Browser automation | Microsoft's modern browser automation library; full CDP support for navigation, clicking, form filling, screenshots |
 | **Amazon Nova Act** | AI agentic framework | AWS's agent framework specialized for browser automation with AI-driven action planning |
-| **Browser Use** | AI agentic framework | Open-source framework for LLM-driven browser interaction |
 | **Strands Agents** | Agent framework | AWS agent framework with built-in browser tool support |
+
+> **Note**: Any library that supports the Chrome DevTools Protocol (CDP) can connect
+> to AgentCore Browser. Community frameworks such as Browser Use are also compatible
+> via CDP, though they are not listed in the official AWS documentation.
 
 **Connecting via Playwright** (the most common pattern):
 
@@ -531,8 +533,8 @@ unchanged.
 | **CDP compatible** | N/A | Yes |
 | **Live View** | N/A | Yes |
 | **Session recording** | N/A | Yes (custom browser) |
-| **Network modes** | SANDBOX / PUBLIC / VPC | PUBLIC / VPC |
-| **Framework support** | Strands, LangChain, direct SDK | Playwright, Nova Act, Browser Use, Strands |
+| **Network modes** | SANDBOX / PUBLIC | PUBLIC |
+| **Framework support** | Strands, LangChain, direct SDK | Playwright, Nova Act, Strands |
 
 ---
 

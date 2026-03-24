@@ -158,7 +158,7 @@ your containerized agent code.
 | **Protocols** | HTTP (request/response), WebSocket (bidirectional streaming), MCP (tool servers), A2A (agent-to-agent). |
 | **Cold starts** | Optimized for fast cold starts -- suitable for real-time interactive agents. |
 | **Long-running tasks** | Sessions can persist up to **8 hours** for async workloads (background task handling via `/ping` endpoint). |
-| **Framework agnostic** | LangGraph, CrewAI, LlamaIndex, Strands, Google ADK, OpenAI Agents SDK, or plain Python. |
+| **Framework agnostic** | LangGraph, CrewAI, LlamaIndex, Strands Agents, Google ADK, OpenAI Agents SDK, or plain Python. |
 
 **How it fits**: Runtime is the central orchestrator. It calls Memory for context,
 Gateway for tools, and emits telemetry to Observability -- all from within the
@@ -184,7 +184,7 @@ and across sessions.
 Memory is organized hierarchically using **namespaces** with forward-slash separators:
 
 ```
-/strategies/{memoryStrategyId}/actors/{actorId}/sessions/{sessionId}/
+/strategy/{memoryStrategyId}/actor/{actorId}/session/{sessionId}/
 ```
 
 - **`actorId`** -- identifies *who* the memory belongs to (end user, agent, or combination)
@@ -195,9 +195,9 @@ This enables granular scoping:
 
 | Granularity | Namespace Pattern | Use Case |
 |-------------|-------------------|----------|
-| Per session per actor | `/strategies/{id}/actors/{id}/sessions/{id}/` | Session-specific memory |
-| Per actor (all sessions) | `/strategies/{id}/actors/{id}/` | User preferences across sessions |
-| Per strategy (all actors) | `/strategies/{id}/` | Shared knowledge base |
+| Per session per actor | `/strategy/{id}/actor/{id}/session/{id}/` | Session-specific memory |
+| Per actor (all sessions) | `/strategy/{id}/actor/{id}/` | User preferences across sessions |
+| Per strategy (all actors) | `/strategy/{id}/` | Shared knowledge base |
 | Global | `/` | Organization-wide memory |
 
 IAM policies can restrict access by namespace prefix, enabling **multi-tenant memory
@@ -334,7 +334,7 @@ completion quality, tool accuracy, and custom metrics.
 - **Built-in** (e.g., `Builtin.Helpfulness`) -- publicly accessible, maintained by AWS
 - **Custom** -- account-specific, IAM-controlled, for domain-specific quality criteria
 
-**Supported frameworks**: Strands Agents, LangGraph (must be instrumented with OTEL).
+**Supported frameworks**: Strands Agents, LangGraph (must be instrumented with OTEL or OpenInference).
 
 **Status**: Currently in **preview**.
 
@@ -437,15 +437,18 @@ Understanding the resource hierarchy is essential for deploying and managing age
 - **Endpoint**: Addressable entry point. `DEFAULT` always tracks latest version. Custom
   endpoints can be pinned to specific versions for blue-green or canary deployments.
   Supports **zero-downtime updates**.
-- **Session**: Created on first `InvokeAgentRuntime` call with a given `runtimeSessionId`.
-  Runtime can auto-generate the ID if omitted. Max lifetime: **8 hours**. Idle timeout:
-  **15 minutes**. Post-termination: microVM destroyed, memory sanitized.
+- **Session**: Created on first `InvokeAgentRuntime` (or `InvokeAgentRuntimeWithWebSocketStream`)
+  call with a given `runtimeSessionId`. Runtime can auto-generate the ID if omitted.
+  Max lifetime: **8 hours**. Idle timeout: **15 minutes**. Post-termination: microVM
+  destroyed, memory sanitized. Note: session state is **ephemeral** -- use AgentCore
+  Memory for durable context across sessions.
 
 **Endpoint lifecycle states**:
 ```
-CREATING --> READY <--> UPDATING --> (UPDATE_FAILED)
-               |
-          CREATE_FAILED
+CREATING --> READY <--> UPDATING
+    |                       |
+    v                       v
+CREATE_FAILED          UPDATE_FAILED
 ```
 
 **Session lifecycle states**:

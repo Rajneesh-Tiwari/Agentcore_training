@@ -97,12 +97,15 @@ The authorizer is **IdP-agnostic**: it works with *any* OIDC-compliant provider.
 Outbound auth answers the question: **"How does my agent prove its identity (or the user's
 delegated identity) to an external API?"**
 
-AgentCore supports two outbound credential types:
+AgentCore supports several outbound credential types. The two most common are:
 
 | Type | Mechanism |
 |---|---|
 | **OAuth 2.0 tokens** | Managed via a **Resource Credential Provider** that orchestrates the full OAuth flow and stores tokens in the Token Vault. |
-| **API keys** | Stored in AWS Secrets Manager and injected into the agent at runtime, passed as HTTP headers (`x-api-key`) or query parameters. |
+| **API keys** | Stored securely in the Token Vault and injected into the agent at runtime. |
+
+AgentCore Identity also supports client certificates, SAML assertions, and custom
+authentication tokens for specialized integration scenarios.
 
 The SDK provides **declarative annotations** to request credentials:
 
@@ -208,7 +211,8 @@ The custom JWT authorizer works with **any OIDC-compliant provider**, including:
 ### 4.2 Outbound (Credential Providers)
 
 AgentCore provides **pre-built credential providers** for popular services and supports
-custom OAuth 2.0 providers:
+custom OAuth 2.0 providers. As of 2025, there are **22+ managed providers** maintained by
+the AgentCore Identity team. A representative subset:
 
 | Provider | Vendor Enum | OAuth Flow |
 |---|---|---|
@@ -219,7 +223,14 @@ custom OAuth 2.0 providers:
 | **Atlassian** (Jira, Confluence) | `AtlassianOauth2` | 3LO |
 | **Microsoft** (Office 365, Entra ID) | `MicrosoftOauth2` | 3LO / 2LO |
 | **LinkedIn** | `LinkedInOauth2` | 3LO |
+| **Amazon Cognito** | `CognitoOauth2` | 3LO / 2LO |
 | **Custom OAuth 2.0** | `CustomOauth2` | 3LO / 2LO |
+
+Additional managed providers include: Auth0, CyberArk, Dropbox, Facebook, FusionAuth,
+HubSpot, Notion, Okta, OneLogin, Ping Identity, Reddit, Spotify, Twitch, X, Yandex,
+and Zoom. See the
+[official provider list](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/identity-idps.html)
+for the complete and up-to-date catalog.
 
 Pre-built providers come with pre-configured authorization endpoints and provider-specific
 parameters, reducing setup to just supplying your `client_id` and `client_secret`.
@@ -401,7 +412,7 @@ encountered the auth problem firsthand. Here is how AgentCore Identity compares:
 | **Outbound OAuth** | You write a callback server, manage authorization codes, store tokens in a database or Secrets Manager, and implement refresh logic. | Declare `@requires_access_token` with provider name and scopes. AgentCore handles the rest. |
 | **Token storage** | You choose a storage backend (DynamoDB, Redis, Secrets Manager), design the schema, and handle encryption. | Token Vault is built in, KMS-encrypted, and scoped per (agent, user) pair. |
 | **Token refresh** | You write cron jobs or interceptors that check expiry and call the IdP's token endpoint. | Automatic. The SDK intercepts expired tokens and refreshes them transparently. |
-| **Multi-provider** | You implement separate OAuth integrations for each external service. | Pre-built credential providers for Google, GitHub, Slack, Salesforce, Atlassian, Microsoft, LinkedIn -- plus custom providers. |
+| **Multi-provider** | You implement separate OAuth integrations for each external service. | 22+ pre-built credential providers (Google, GitHub, Slack, Salesforce, Atlassian, Microsoft, Cognito, and many more) -- plus custom providers. |
 | **User-context propagation** | You thread user identity through the LangGraph state graph manually, often via `RunnableConfig` or custom metadata. | Workload Access Token automatically binds agent + user identity and propagates through Gateway and Memory. |
 | **Audit trail** | You instrument logging in each auth step yourself. | Built-in audit logging for every credential access in CloudWatch. |
 

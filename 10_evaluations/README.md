@@ -4,7 +4,7 @@
 
 1. [Why Evaluation Matters](#why-evaluation-matters)
 2. [Evaluation Modes](#evaluation-modes)
-3. [Built-in Evaluators (13)](#built-in-evaluators)
+3. [Built-in Evaluators (14)](#built-in-evaluators)
 4. [Custom Model-Based Evaluators](#custom-model-based-evaluators)
 5. [Evaluation Results and Monitoring](#evaluation-results-and-monitoring)
 6. [Evaluation Pipelines for CI/CD](#evaluation-pipelines-for-cicd)
@@ -104,7 +104,7 @@ On-demand evaluation lets you select exact spans or traces by ID and evaluate th
 
 ## Built-in Evaluators
 
-AgentCore provides **13 built-in evaluators** organized across three evaluation levels. These are pre-configured LLM-as-a-Judge evaluators with carefully crafted prompt templates, selected judge models, and standardized scoring rubrics. They cannot be modified -- this preserves consistency and reliability across teams and accounts.
+AgentCore provides **14 built-in evaluators** organized across four evaluation categories. These are pre-configured LLM-as-a-Judge evaluators with carefully crafted prompt templates, selected judge models, and standardized scoring rubrics. They cannot be modified -- this preserves consistency and reliability across teams and accounts.
 
 All built-in evaluators are referenced by their ARN format:
 ```

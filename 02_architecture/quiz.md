@@ -33,7 +33,7 @@ Where in the architecture does the Policy service intercept and enforce Cedar ru
 
 ### Q3. Memory Partitioning
 
-An agent uses the namespace pattern `/strategies/{memoryStrategyId}/actors/{actorId}/`.
+An agent uses the namespace pattern `/strategy/{memoryStrategyId}/actor/{actorId}/`.
 What scope does this provide for long-term memory?
 
 - A) Global memory shared across all actors and strategies
@@ -142,7 +142,7 @@ agent's code -- even if the LLM is manipulated via prompt injection, the Cedar p
 blocks forbidden calls before they reach the tool.
 
 ### Q3: **C**
-The pattern `/strategies/{memoryStrategyId}/actors/{actorId}/` scopes long-term memory
+The pattern `/strategy/{memoryStrategyId}/actor/{actorId}/` scopes long-term memory
 to a specific actor across all their sessions for a given strategy. This means the
 agent remembers user preferences from session to session, but different users' memories
 remain isolated.
